@@ -152,5 +152,16 @@
                     android:resource="@xml/provider_paths"/>
         </provider>
 
+        <activity
+            android:name=".pages.browser.YoutubeActivity"
+            android:label="ABDM Video"
+            android:configChanges="orientation|screenSize"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
+        </activity>
     </application>
 </manifest>
