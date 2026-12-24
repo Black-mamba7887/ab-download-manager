@@ -14,6 +14,14 @@ jobs:
           java-version: 21
           token: ${{ secrets.GITHUB_TOKEN }}
       - uses: gradle/actions/setup-gradle@v4
+      - name: Fixed signing key
+        env:
+          KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          dir="${ANDROID_USER_HOME:-$HOME/.android}"
+          mkdir -p "$dir"
+          test -n "$KEY"
+          echo "$KEY" | base64 -d > "$dir/debug.keystore"
       - run: chmod +x gradlew && ./gradlew :android:app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with: { name: ABDM, path: android/app/build/outputs/apk/**/*.apk }
