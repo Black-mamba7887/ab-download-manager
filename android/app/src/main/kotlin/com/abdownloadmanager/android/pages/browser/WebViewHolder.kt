@@ -148,12 +148,29 @@ interface WebViewFactory {
 }
 
 class ABDMWebViewClient(
-    private val requestInterceptor: DownloadInterceptor,
+    val requestInterceptor: DownloadInterceptor,
     private val scope: CoroutineScope,
 ) : AccompanistWebViewClient() {
+    val media = androidx.compose.runtime.mutableStateListOf<String>()
+
+    override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+        super.onPageStarted(view, url, favicon)
+        media.clear()
+    }
+
+    override fun onPageFinished(view: WebView, url: String?) {
+        super.onPageFinished(view, url)
+        view.evaluateJavascript(AdBlock.HIDE_SCRIPT, null)
+    }
+
     override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
         if (request != null) {
+            if (!request.isForMainFrame && AdBlock.blocks(request.url.host)) {
+                return WebResourceResponse("text/plain", "utf-8", java.io.ByteArrayInputStream(ByteArray(0)))
+            }
             scope.launch(Dispatchers.Main) {
+                val link = request.url.toString()
+                if (AdBlock.isMedia(request.url.path) && link !in media) media.add(link)
                 requestInterceptor.interceptRequest(
                     ABDMWebRequest(
                         url = request.url.toString(),
