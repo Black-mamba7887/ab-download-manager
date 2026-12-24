@@ -29,6 +29,7 @@ android {
     }
     defaultConfig {
         minSdk = 26
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         targetSdk = compileSdk
         applicationId = getApplicationPackageName()
         versionCode = getAppVersion().convertToVersionCode()
@@ -41,6 +42,7 @@ android {
             resValue("string", "app_short_name", "AB DM - Debug")
         }
     }
+    packaging { jniLibs { useLegacyPackaging = true } }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -49,6 +51,8 @@ android {
 }
 
 dependencies {
+    implementation("io.github.junkfood02.youtubedl-android:library:0.18.1")
+    implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
     implementation(libs.compose.runtime)
     implementation(libs.compose.foundation)
     implementation(libs.androidx.activity.compose)
