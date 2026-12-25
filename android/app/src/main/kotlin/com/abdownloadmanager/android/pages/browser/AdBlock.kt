@@ -41,10 +41,11 @@ object AdBlock {
         Source("uBlock $name", "https://ublockorigin.github.io/uAssets/filters/$file.txt", default)
 
     val sources = listOf(
+        Source("Persian Blocker", "https://raw.githubusercontent.com/MasterKia/PersianBlocker/main/PersianBlocker.txt", true),
         Source("EasyList", "https://easylist.to/easylist/easylist.txt", true),
         Source("EasyPrivacy", "https://easylist.to/easylist/easyprivacy.txt", true),
         adguard("Base", 2, true), adguard("Mobile Ads", 11, true), adguard("Tracking Protection", 3),
-        adguard("Annoyances", 14), adguard("Popups", 19), adguard("Social Media", 4), adguard("URL Tracking", 17),
+        adguard("Annoyances", 14), adguard("Popups", 19, true), adguard("Social Media", 4), adguard("URL Tracking", 17),
         adguard("Russian", 1), adguard("Spanish/Portuguese", 9), adguard("Turkish", 13),
         ublock("filters", "filters", true), ublock("Badware", "badware", true), ublock("Privacy", "privacy"),
         ublock("Unbreak", "unbreak", true), ublock("Quick fixes", "quick-fixes"), ublock("Resource abuse", "resource-abuse"),

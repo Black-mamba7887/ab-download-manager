@@ -114,6 +114,16 @@ fun ABDMWebView(
                 Row {
                     BasicText("ویدیو شناسایی شد", Modifier.weight(1f), style = white)
                     if (media.size > 1) BasicText("بعدی (${media.size})", Modifier.clickable { index++ }.padding(horizontal = 12.dp), style = TextStyle(color = Color(0xFF8AB4FF)))
+                    BasicText(
+                        "کیفیت‌ها",
+                        Modifier.clickable {
+                            context.startActivity(
+                                android.content.Intent(context, YoutubeActivity::class.java)
+                                    .putExtra(android.content.Intent.EXTRA_TEXT, pageUrl)
+                            )
+                        }.padding(horizontal = 12.dp),
+                        style = TextStyle(color = Color(0xFF8AB4FF)),
+                    )
                     BasicText("✕", Modifier.clickable { hidden = true }.padding(horizontal = 8.dp), style = white)
                 }
                 Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {

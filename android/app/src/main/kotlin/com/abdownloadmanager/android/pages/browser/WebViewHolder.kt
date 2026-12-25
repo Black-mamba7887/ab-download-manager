@@ -199,6 +199,8 @@ class ABDMWebViewClient(
 
         val url = request.url.toString()
 
+        if (request.isForMainFrame && AdBlock.blocks(request.url.host, pageHost)) return true
+
         // Let WebView load normal web pages
         if (url.startsWith("http://") || url.startsWith("https://")) {
             return false
@@ -251,6 +253,18 @@ class ABDMChromeClient(
     ): Boolean {
         if (view == null) return false
         val transport = (resultMsg?.obj as? WebView.WebViewTransport) ?: return false
+        if (AdBlock.enabled) {
+            // only a tapped link of the same site may open a new tab
+            val hit = view.hitTestResult
+            val target = hit.extra?.takeIf { hit.type == WebView.HitTestResult.SRC_ANCHOR_TYPE }
+                ?.let { android.net.Uri.parse(it).host }
+            val here = view.url?.let { android.net.Uri.parse(it).host }
+            fun site(host: String?) = host?.split('.')?.takeLast(2)
+            if (!isUserGesture || target == null || site(target) != site(here)) {
+                android.widget.Toast.makeText(view.context, "پاپ‌آپ مسدود شد", android.widget.Toast.LENGTH_SHORT).show()
+                return false
+            }
+        }
         val newTab = browserComponent.newTab(
             id = UUID.randomUUID().toString(),
             switch = true,
