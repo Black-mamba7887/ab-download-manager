@@ -62,6 +62,26 @@ class DownloadInterceptor(
         )
     }
 
+    fun onMediaDownload(url: String, userAgent: String?, page: String?, tab: ABDMBrowserTab) {
+        if (!url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) {
+            onDownloadStart(url, userAgent, page, tab)
+            return
+        }
+        val request = getWebRequestOrDefault(url, userAgent, page, tab.tabState)
+        onNewDownload(
+            listOf(
+                AddDownloadCredentialsInUiProps(
+                    ir.amirab.downloader.downloaditem.hls.HLSDownloadCredentials(
+                        link = request.url,
+                        headers = request.headers,
+                        downloadPage = request.page,
+                    ),
+                    AddDownloadCredentialsInUiProps.Configs()
+                )
+            )
+        )
+    }
+
     override fun interceptRequest(
         request: ABDMWebRequest,
     ) {

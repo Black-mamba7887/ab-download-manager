@@ -1,5 +1,7 @@
 package com.abdownloadmanager.android.pages.browser
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -63,6 +65,7 @@ class WebViewRegistry(
         context: Context,
         tab: ABDMBrowserTab,
     ): ABDMWebView {
+        AdBlock.load(context)
         return ABDMWebView(context).apply {
             val webView = this
             webView.settings.javaScriptEnabled = true
@@ -153,19 +156,25 @@ class ABDMWebViewClient(
 ) : AccompanistWebViewClient() {
     val media = androidx.compose.runtime.mutableStateListOf<String>()
 
+    @Volatile private var pageHost: String? = null
+    var blocked by androidx.compose.runtime.mutableStateOf(0)
+
     override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
         super.onPageStarted(view, url, favicon)
         media.clear()
+        blocked = 0
+        pageHost = url?.let { android.net.Uri.parse(it).host }
     }
 
     override fun onPageFinished(view: WebView, url: String?) {
         super.onPageFinished(view, url)
-        view.evaluateJavascript(AdBlock.HIDE_SCRIPT, null)
+        AdBlock.hideScript(pageHost)?.let { view.evaluateJavascript(it, null) }
     }
 
     override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
         if (request != null) {
-            if (!request.isForMainFrame && AdBlock.blocks(request.url.host)) {
+            if (!request.isForMainFrame && AdBlock.blocks(request.url.host, pageHost)) {
+                scope.launch(Dispatchers.Main) { blocked++ }
                 return WebResourceResponse("text/plain", "utf-8", java.io.ByteArrayInputStream(ByteArray(0)))
             }
             scope.launch(Dispatchers.Main) {
