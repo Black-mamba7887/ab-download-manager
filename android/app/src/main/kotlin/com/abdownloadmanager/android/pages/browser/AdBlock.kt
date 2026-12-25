@@ -67,6 +67,14 @@ object AdBlock {
     fun isOn(context: Context, source: Source) = prefs(context).getBoolean(source.name, source.default)
     private fun file(dir: File, source: Source) = File(dir, "filter-${source.url.hashCode()}.txt")
 
+    /** Downloads every enabled list again, without waiting for the weekly refresh. */
+    fun update(context: Context) {
+        val dir = context.applicationContext.filesDir
+        sources.forEach { file(dir, it).setLastModified(0) }
+        synchronized(this) { started = false }
+        load(context)
+    }
+
     fun setSources(context: Context, on: BooleanArray) {
         val edit = prefs(context).edit()
         sources.forEachIndexed { i, source -> edit.putBoolean(source.name, on[i]) }

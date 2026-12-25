@@ -67,7 +67,10 @@ class DownloadInterceptor(
             onDownloadStart(url, userAgent, page, tab)
             return
         }
-        val request = getWebRequestOrDefault(url, userAgent, page, tab.tabState)
+        var request = getWebRequestOrDefault(url, userAgent, page, tab.tabState)
+        if (request.headers.keys.none { it.equals("Referer", true) } && request.page != null) {
+            request = request.copy(headers = request.headers + ("Referer" to request.page!!))
+        }
         onNewDownload(
             listOf(
                 AddDownloadCredentialsInUiProps(
@@ -91,6 +94,7 @@ class DownloadInterceptor(
     private fun addToHeaders(request: ABDMWebRequest) {
         requests[request.id] = request
         scope.launch {
+            if (AdBlock.isMedia(android.net.Uri.parse(request.url).path)) return@launch
             delay(REMOVE_REQUESTS_DELAY.milliseconds)
             requests.remove(request.id)
         }

@@ -69,7 +69,10 @@ fun ABDMWebView(
                         .setNeutralButton(if (on) "خاموش کردن ادبلاک" else "روشن کردن ادبلاک") { _, _ ->
                             AdBlock.toggle(context); on = AdBlock.enabled; webViewHolder.webView?.reload()
                         }
-                        .setNegativeButton("لغو", null)
+                        .setNegativeButton("بروزرسانی فیلترها") { _, _ ->
+                            AdBlock.update(context)
+                            android.widget.Toast.makeText(context, "در حال بروزرسانی…", android.widget.Toast.LENGTH_SHORT).show()
+                        }
                         .show()
                 }
                 .background(Color(0xCC1E2A44), RoundedCornerShape(16.dp)).padding(10.dp),
