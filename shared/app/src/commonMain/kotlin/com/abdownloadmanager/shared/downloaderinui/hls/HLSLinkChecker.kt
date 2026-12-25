@@ -32,7 +32,9 @@ class HLSLinkChecker(
     }
 
     override suspend fun actualCheck(credentials: HLSDownloadCredentials): HLSResponseInfo {
-        return client.connect(credentials, null, null)
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            client.connect(credentials, null, null)
             .use { HLSResponseInfo.fromConnection(it) }
+        }
     }
 }
