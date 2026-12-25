@@ -563,10 +563,12 @@ class HLSDownloadJob(
     }
 
     private suspend fun initialParts(): HLSResponseInfo {
-        val response = client.connect(
-            downloadItem, null, null
-        ).use {
-            HLSResponseInfo.fromConnection(it)
+        val response = withContext(Dispatchers.IO) {
+            client.connect(
+                downloadItem, null, null
+            ).use {
+                HLSResponseInfo.fromConnection(it)
+            }
         }
         updateParts(
             response.hlsManifest
